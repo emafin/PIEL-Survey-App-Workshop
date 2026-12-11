@@ -1,0 +1,658 @@
+---
+title: "PIEL Surveys for Experience Sampling"
+author: "Dr Emanuele Fino, Queen's University Belfast"
+format:
+  pptx:
+    slide-level: 2
+    reference-doc: Template.pptx
+---
+# 1. Introduction and Planning
+
+## Why PIEL?
+
+* [PIEL Survey App](https://pielsurvey.org/) collects data from participants in their daily lives for experience sampling (ESM) research.
+* **Free**, multiplatform (Android and iOS), and EU and UK [GDPR-compliant](https://pielsurvey.org/piel-data/confidentiality/).
+* Scheduled (*signal-contingent*) and run-once (*event-contingent*) surveys, four question formats, randomisation and reminders.
+* Runs locally, with no external server or database required.
+* Used at [more than 50 institutions](https://pielsurvey.org/profile/survey-experience-sampling-method/) worldwide.
+
+## Getting started
+
+* Download the PIEL app from Google Play or the App Store.
+* The app requires a **control file**: a text file with a `.survey` extension that sets the content and scheduling of one or more surveys.
+* Once imported, the control file creates a project on the app's home screen.
+* The same control file works on both Android and iOS.
+* See the [quick start](https://pielsurvey.org/tutorials/quick-start/install/), [instructions](https://pielsurvey.org/instructions/) and [FAQ](https://pielsurvey.org/faqs/).
+
+## Participants and data
+
+* Ideally, include a subject ID in every participant's control file; it's easily automated (e.g., with an R loop).
+* Without one, participants are asked for an ID when starting, so you must tell them which ID to use.
+* Data are usually collected by email: after each run-once survey, or at the end of a scheduled study.
+* Results are added progressively, so the latest data file contains all previous data.
+
+## From testing to deployment
+
+* **Test internally** in test mode: an essential step!
+* **Instructions**: app download, survey import, device setup, start time, emailing results ([template](https://pielsurvey.org/instructions/overview/participant-information/)).
+* **Ethics**: see [PIEL's confidentiality information](https://pielsurvey.org/profile/confidentiality/).
+* **Pilot**: test questions, survey behaviour and instructions. Don't skip!
+* **Deploy**: email the control file and instructions; keep in regular contact with participants.
+
+## Device setup for participants
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+* Turn on sound and vibration, and avoid "Do not disturb" unless PIEL is exempted.
+* Android: set battery usage to "Unrestricted", and don't swipe the app away from "Recent Apps".
+* Don't uninstall the app or delete its data from Settings.
+
+:::
+
+::: {.column width="40%"}
+
+![](images/survey_setup_1.png){width=115%}
+:::
+
+::::
+
+# 2. Running Surveys and Data
+
+## Importing the control file
+
+* Most researchers send the control file by email (messaging and file sharing also work).
+* On the device, long-press the attachment and tap the PIEL Survey icon (tap "More" if it isn't shown).
+* On iOS, a short tap opens the file as text; then tap the "Share" button.
+* Errors in the control file trigger an error message on import; most are clear and quick to fix.
+
+## The home screen
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+* Tap a project to make it active; the button reads "Start Run-once Survey" or "Start Scheduled Survey".
+* The "Test" button is highlighted if `can-test` is enabled.
+* The blue action arrow lets participants email, share, or delete the data.
+* Swipe a project left and tap "Delete" to remove it.
+
+:::
+
+::: {.column width="40%"}
+
+![](images/home_1b.png){width=125%}
+:::
+
+::::
+
+## Running a survey
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+* Scheduled surveys: the app sleeps until a survey is due, then triggers a sound, notification and icon badge.
+* If `max-duration` is set and time runs out while the app is in the background, the survey closes and saves partial data.
+* After a run-once or final scheduled survey, a prompt offers to send the data.
+
+:::
+
+::: {.column width="40%"}
+
+![](images/run_survey_1.png){width=125%}
+:::
+
+::::
+
+## Exporting data
+
+* Email is the default and recommended method; it needs an email account set up on the device.
+* A prompt to email results "now or later" appears after a run-once survey, or after the final scheduled survey.
+* To send later, tap the arrow next to the project name; each survey's data file is attached automatically.
+* Data go to `author-email`, or to an address the participant enters if it was left blank.
+
+## The data file
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+* Line 1: survey name and Install ID; line 2: author; line 3: subject ID; line 4 is blank.
+* Each run then takes three lines: headings, responses, and response timestamps.
+* Scheduled surveys give one file per survey (a project may have several, e.g., first, last, and contingent surveys); run-once surveys give one per ID used.
+* The [PIEL Data app](https://pielsurvey.org/piel-data/) helps merge files (R or Python also work).
+
+:::
+
+::: {.column width="40%"}
+
+![example of data file](images/data_file_1.png){width=125%}
+:::
+
+::::
+
+# 3. The Control File
+
+## Creating the control file
+
+* Edit it in Notepad (Windows), TextEdit (Mac), or another plain-text editor.
+* Save it with a `.survey` extension and UTF-8 encoding; fix the extension manually if your software changes it.
+* Three sections, in this order: **project settings**, then one or more **surveys** (each starting with `%SURVEY`), each containing **questions**.
+* AI can draft a first control file: ask it to follow the [PIEL instructions](https://pielsurvey.org/instructions), then check and fine-tune the result.
+
+## Syntax rules
+
+* Commands are case-sensitive, and each goes on a new line.
+* Many commands are optional and have defaults.
+* Comment out lines with `#`, placed at the very start of a line.
+* A vertical bar `|` separates arguments; it needs no spaces around it, and it must never begin or end a line.
+* Do not use `%` followed immediately by a letter in question text.
+
+## Project information
+
+The first section of the workshop file:
+
+```markdown
+project-name|PIEL Survey App workshop
+author|Dr Emanuele Fino
+author-email|e.fino@qub.ac.uk
+placeholder-message|Nothing for the moment, but thank you for checking!
+can-test|1
+compliance-display|1
+```
+
+`project-name` and `author` appear on the home screen; data are sent to `author-email`.
+
+## subject-id
+
+* A unique identifier for each participant's surveys; if missing, the app asks for one on first run.
+* Maximum 200 characters; shown in full in the data, but truncated to 20 characters in the data file name.
+* `%RANDOM` gives each device a random number, but **cannot be used to identify participants**.
+* Take-home message: choose a simple `subject-id`.
+
+```markdown
+subject-id|0001
+```
+
+## can-test
+
+* Enables testing once the control file is installed (on by default).
+* Tapping "Test" sends a notification after 10 seconds; with several scheduled surveys, one per survey, in alphabetical order, 1 minute apart.
+* Disable it for the actual study.
+
+```markdown
+can-test|1
+```
+
+## Between surveys
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+* `placeholder-message` is shown when participants open the app between survey runs.
+* `compliance-display|1` shows completed surveys out of all scheduled surveys.
+* `compliance-display|2` shows completed surveys out of past scheduled surveys only.
+
+:::
+
+::: {.column width="40%"}
+
+![](images/placeholder_1.png){width=100%}
+
+:::
+
+::::
+
+## Practice 1: project information
+
+Edit the project information in your workshop file:
+
+1. Change `project-name` and `author` to your own details.
+2. Add a `subject-id` line with the ID `001`.
+3. Change the placeholder message to "Thank you for your time".
+4. Switch `compliance-display` from `1` to `2`. What will change for participants?
+5. Leave `can-test|1`: we need it for the rest of the workshop.
+
+## Solution 1: project information (1/2)
+
+```markdown
+project-name|My ESM project
+author|Dr Jane Smith
+author-email|e.fino@qub.ac.uk
+subject-id|001
+placeholder-message|Thank you for your time
+can-test|1
+compliance-display|2
+```
+
+## Solution 1: project information (2/2)
+
+* With `2`, participants see completed surveys out of those scheduled **so far**, not out of the whole study.
+* Nothing changes yet: the workshop survey is run-once, so there is no schedule to count. You will see it once a survey is scheduled.
+
+# 4. Survey Information
+
+## The survey block
+
+Each survey starts with `%SURVEY`. In the workshop file:
+
+```markdown
+%SURVEY
+can-run-once|1
+name|Survey test
+run|*|0900,1200,1500,1800,2330
+run-for|7
+max-delay|600
+reminders|120,240,360,480,599
+exit-message|5|Thank you!
+```
+
+## Scheduled vs. run-once surveys
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+* A **run-once survey** (`can-run-once|1`) is started by the participant, as many times as needed.
+* A **scheduled survey** (`can-run-once|0`) is presented at set times; the participant does NOT choose the timing.
+* Always set `can-run-once` explicitly in every survey block.
+
+:::
+
+::: {.column width="40%"}
+
+![](images/scheduled_vs_runonce.png){width=125%}
+
+:::
+
+::::
+
+## Why the workshop file is run-once
+
+* The workshop file contains a full schedule (`run`, `run-for`, `max-delay`, `reminders`)...
+* ...but `can-run-once|1` keeps the schedule switched off.
+* This lets everyone start and test the survey right now, as often as needed.
+* In class, we will switch it to `can-run-once|0` and watch the schedule run.
+
+## Starting the schedule
+
+* `start-day` sets **the weekday** the schedule begins (1 = Monday); `start-date` sets **a future date** (dd/mm/yyyy). Not both.
+* `run-for` sets how many days the schedule stays active; seven or more days ensure every scheduled weekday occurs at least once.
+
+```markdown
+start-day|1
+run-for|7
+```
+
+## Important: starting the schedule
+
+**With neither start-day nor start-date specified, the schedule begins the day the participant taps “Start”, provided the first scheduled time has not passed. Otherwise, it begins on the next scheduled day, ensuring a complete daily schedule.**
+
+## run
+
+* Days: 1 = Monday to 7 = Sunday; `*` means every day; separate several days with commas.
+* Times: 24-hour clock, no punctuation (`1230`, not `12:30`).
+* A range (`1800-2000`) schedules one run at a random time within it; fixed and random times can be mixed.
+* Multiple `run` lines allow different schedules on different days.
+
+```markdown
+run|*|0900,1200,1500,1800,2330
+run|1|0900,1200,1500,1800-2000,2200
+```
+
+## max-delay and reminders
+
+* `max-delay`: seconds the survey stays available after its notification. After that, it expires and a timestamped empty record is saved.
+* `reminders`: seconds after the notification at which local reminders are sent. They are cancelled once the survey is completed.
+* Reminders must come before the `max-delay`; 1-3 reminders are usually enough.
+
+```markdown
+max-delay|600
+reminders|120,240,360,480,599
+```
+
+## Other survey options
+
+* `exit-message|5|Thank you!` shows a message for 5 seconds after the last question.
+* `random-ranges|3-8,10-15` randomises the order of questions 3-8 and 10-15.
+* `max-duration|600` gives 600 seconds to finish once opened; unanswered items stay empty.
+* `position` places a run-once survey before (`1`) or after (`2`) a schedule, or on the placeholder screen (`4`).
+* `alert-sound|5` picks a sound from PIEL's [library](https://pielsurvey.org/instructions/survey-information/).
+
+## Practice 2: run the survey
+
+1. Email the workshop file to yourself and import it into the PIEL app.
+2. Tap the project, then "Start Run-once Survey".
+3. Answer the three questions; try going back and changing an answer.
+4. Watch the exit message: how long does it stay?
+5. Send the data to yourself, and start the survey a second time.
+
+## Solution 2: run the survey
+
+* Steps 1-3: if import fails, read the error message; it usually names the line to fix.
+* Step 3: after changing an answer, check the data file to see which answer was saved.
+* Step 4: the exit message stays for **5 seconds** (`exit-message|5|Thank you!`).
+* Step 5: the second data file contains **both** runs: results are added progressively, three lines per run.
+
+## Practice 3: write a schedule
+
+Keep `can-run-once|1` so you can still test, and rewrite the schedule:
+
+1. Weekdays (Mon-Fri): fixed runs at 1000 and 1400, plus one random run between 1700 and 2000.
+2. Weekends: one random run between 1100 and 1300.
+3. Run the study for 14 days.
+4. Make surveys expire after 15 minutes, with two reminders.
+
+## Solution 3: write a schedule (1/2)
+
+```markdown
+can-run-once|1
+run|1,2,3,4,5|1000,1400,1700-2000
+run|6,7|1100-1300
+run-for|14
+max-delay|900
+reminders|300,600
+```
+
+## Solution 3: write a schedule (2/2)
+
+* Weekdays: two fixed runs plus one random run; weekends: one random run.
+* 15 minutes = 900 seconds; both reminders come before the `max-delay`.
+* Total over 14 days: 10 weekdays × 3 + 4 weekend days × 1 = **34 surveys**.
+
+# 5. Survey Questions
+
+## Survey questions: the basics
+
+* Four question types: **List, Checkbox, Slider and Text.**
+* One question per screen; every type requires a response before "Next" or swiping is enabled, so questions cannot be skipped.
+* To allow "no response", add it as a response option.
+* Keep question text short: long text or many response options may need scrolling on small screens.
+
+## Writing a question
+
+* Start with the question number (from 1, in order, no gaps), then `|` and the question text.
+* Add `%TYPE` and the type (`list`, `checkbox`, `slider` or `text`), then response options, each preceded by `|`.
+* Optional: `%HINT` adds a hint in a smaller font, `%OPTIONS` customises sliders and text, `%NEXT` adds branching.
+
+```markdown
+3|Which drink would you have right now? %TYPE list |Coffee|Soda|Tea|Water|None of the above
+```
+
+## List questions
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+* Like single-answer MCQs: response options are shown as buttons, and only one can be chosen.
+* A green check mark shows the chosen response option; one must be chosen to move on.
+
+```markdown
+2|Where did you hear about the PIEL Survey? %TYPE list |colleague|publication|internet|other
+```
+
+:::
+
+::: {.column width="40%"}
+
+![](images/list.png){width=125%}
+
+:::
+
+::::
+
+## List questions: syntax
+
++-------+-----------------------------------------------------------------+----------------------------------+
+| Order | Element                                                         | Example                          |
++=======+=================================================================+==================================+
+| 1     | Question number                                                 | `2`                              |
++-------+-----------------------------------------------------------------+----------------------------------+
+| 2     | Separator                                                       | `|`                              |
++-------+-----------------------------------------------------------------+----------------------------------+
+| 3     | Question text                                                   | `Where did you hear about PIEL?` |
++-------+-----------------------------------------------------------------+----------------------------------+
+| 4     | `%HINT` + hint text (optional; empty removes default hint)      | `%HINT Choose one`               |
++-------+-----------------------------------------------------------------+----------------------------------+
+| 5     | `%TYPE` + type                                                  | `%TYPE list`                     |
++-------+-----------------------------------------------------------------+----------------------------------+
+| 6     | Response options, each preceded by `|`                          | `|colleague|internet|other`      |
++-------+-----------------------------------------------------------------+----------------------------------+
+| 7     | `%NEXT` + question number or `END` (optional), after its        | `|other %NEXT 4`                 |
+|       | response option                                                 |                                  |
++-------+-----------------------------------------------------------------+----------------------------------+
+
+## Branching with %NEXT
+
+* Sends participants to a later question number, or to `END`; only forward branching is allowed, never into or out of a `random-ranges` range.
+* List and checkbox: add `%NEXT` after a response option. Text: add it after `%TYPE text`.
+* Checkbox: if chosen response options branch differently, the first `%NEXT` applies, so usually give them all the same target.
+
+```markdown
+3|Which drink would you have right now? %TYPE list |Coffee %NEXT 4|Tea %NEXT 4|None of the above %NEXT END
+```
+
+## Checkbox questions
+
+* Like list questions, but **several** responses can be chosen; at least one is needed to move on.
+* Checkbox questions show a default hint, which `%HINT` can replace.
+
+```markdown
+2|If you could have some food right now, which would you fancy? %HINT Choose as many as you like %TYPE checkbox |Cheeseburger|Dumplings|Pizza|Turkey roast|Tzatziki
+```
+
+## Checkbox questions: syntax
+
++-------+-----------------------------------------------------------------+------------------------------------+
+| Order | Element                                                         | Example                            |
++=======+=================================================================+====================================+
+| 1     | Question number                                                 | `2`                                |
++-------+-----------------------------------------------------------------+------------------------------------+
+| 2     | Separator                                                       | `|`                                |
++-------+-----------------------------------------------------------------+------------------------------------+
+| 3     | Question text                                                   | `Which food would you fancy?`      |
++-------+-----------------------------------------------------------------+------------------------------------+
+| 4     | `%HINT` + hint text (optional; empty removes default hint)      | `%HINT Choose as many as you like` |
++-------+-----------------------------------------------------------------+------------------------------------+
+| 5     | `%TYPE` + type                                                  | `%TYPE checkbox`                   |
++-------+-----------------------------------------------------------------+------------------------------------+
+| 6     | Response options, each preceded by `|`                          | `|Pizza|Dumplings|Tzatziki`        |
++-------+-----------------------------------------------------------------+------------------------------------+
+| 7     | `%NEXT` + question number or `END` (optional), after its        | `|Pizza %NEXT 5`                   |
+|       | response option                                                 |                                    |
++-------+-----------------------------------------------------------------+------------------------------------+
+
+## Slider questions
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+* Participants move a thumb horizontally; the slider must be tapped or moved to continue.
+* With response options only, it gives a continuous rating from 0 to 1:
+
+```markdown
+1|How do you rate your experience? %TYPE slider |poor|average|great
+```
+
+:::
+
+::: {.column width="40%"}
+
+![](images/slider_2.png){width=125%}
+
+:::
+
+::::
+
+## Slider: discrete values and start
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+Labels alone don't create discrete points: add `%OPTIONS steps:n`. Set the start with `start:left` or `start:right`; `%HINT` can hold the descriptors.
+
+```markdown
+1|How do you rate your experience? %HINT 1 (poor) to 5 (excellent) %TYPE slider %OPTIONS start:left, steps:5 |1|2|3|4|5
+```
+
+:::
+
+::: {.column width="40%"}
+
+![](images/slider_4.png){width=125%}
+
+:::
+
+::::
+
+## Slider questions: syntax (1/2)
+
++----------+---------------------------------------------+---------------------------------------------+
+| Order    | Element                                     | Example                                     |
++==========+=============================================+=============================================+
+| 1        | Question number                             | `1`                                         |
++----------+---------------------------------------------+---------------------------------------------+
+| 2        | Separator                                   | `|`                                         |
++----------+---------------------------------------------+---------------------------------------------+
+| 3        | Question text                               | `How do you rate your experience?`          |
++----------+---------------------------------------------+---------------------------------------------+
+| 4        | `%HINT` + hint text (optional)              | `%HINT 1 (poor) to 5 (excellent)`           |
++----------+---------------------------------------------+---------------------------------------------+
+| 5        | `%TYPE` + type                              | `%TYPE slider`                              |
++----------+---------------------------------------------+---------------------------------------------+
+
+## Slider questions: syntax (2/2)
+
++----------+---------------------------------------------+---------------------------------------------+
+| Order    | Element                                     | Example                                     |
++==========+=============================================+=============================================+
+| 6        | `%OPTIONS` (optional): `start:left/right`,  | `%OPTIONS start:left`. `ticks` only adds    |
+|          | `ticks:n`, `steps:n`, comma-separated       | visual markers to the slider. `steps` makes |
+|          |                                             | the slider snap to fixed points and is what |
+|          |                                             | is saved in the data, so participants can   |
+|          |                                             | only give a set number of answers.          |
++----------+---------------------------------------------+---------------------------------------------+
+| 7        | `%NEXT` + value ranges (optional),          | `%NEXT 0-50:5,50-100:END`                   |
+|          | **before** the response options             |                                             |
++----------+---------------------------------------------+---------------------------------------------+
+| 8        | Response options or values, each preceded   | `|1|2|3|4|5`                                |
+|          | by `|`                                      |                                             |
++----------+---------------------------------------------+---------------------------------------------+
+
+## Text questions
+
+* Open-ended: tapping "Type answer here" opens the keyboard. No default hint.
+* `%OPTIONS keyboard:` sets the keyboard: `normal` (default), `number`, `decimal`, `email`, `url`, or `phone`.
+
+```markdown
+4|What did you last eat? %HINT A brief description is fine %TYPE text
+5|What age are you? %TYPE text %OPTIONS keyboard:number
+```
+
+## Text questions: syntax
+
++-------+-----------------------------------------------+----------------------------+
+| Order | Element                                       | Example                    |
++=======+===============================================+============================+
+| 1     | Question number                               | `5`                        |
++-------+-----------------------------------------------+----------------------------+
+| 2     | Separator                                     | `|`                        |
++-------+-----------------------------------------------+----------------------------+
+| 3     | Question text                                 | `What age are you?`        |
++-------+-----------------------------------------------+----------------------------+
+| 4     | `%HINT` + hint text (optional)                | `%HINT In years`           |
++-------+-----------------------------------------------+----------------------------+
+| 5     | `%TYPE` + type                                | `%TYPE text`               |
++-------+-----------------------------------------------+----------------------------+
+| 6     | `%OPTIONS keyboard:` + keyboard (optional)    | `%OPTIONS keyboard:number` |
++-------+-----------------------------------------------+----------------------------+
+| 7     | `%NEXT` + question number or `END` (optional) | `%NEXT 7`                  |
++-------+-----------------------------------------------+----------------------------+
+
+## The workshop questions
+
+```markdown
+1|How hungry do you feel right now, on a scale from 0 (not hungry at all) to 7 (starving)? %TYPE slider |1|2|3|4|5|6|7
+2|If you could have some food right now, which of the following would you fancy? You can choose as many as you like %TYPE checkbox |Cheesburger|Dumplings|Pizza|Turkey roast|Zatziki
+```
+
+## The workshop questions
+
+```markdown
+3|Which of the following drinks would you have right now? You can choose only one, the one that you would fancy the most %TYPE list |Coffee|Soda|Tea|Water|None of the above
+```
+
+Which type is each question? What would you change?
+
+## Practice 4: text and branching
+
+1. Add question 4: "Why did you choose that drink?" as a text question.
+2. Add question 5: "How many glasses of water have you had today?" with a number keyboard.
+3. In question 3, branch "None of the above" to question 5, skipping question 4.
+4. Run the survey twice, choosing a different drink each time.
+
+## Solution 4: text and branching (1/2)
+
+```markdown
+3|Which of the following drinks would you have right now? You can choose only one, the one that you would fancy the most %TYPE list |Coffee|Soda|Tea|Water|None of the above %NEXT 5
+4|Why did you choose that drink? %TYPE text
+5|How many glasses of water have you had today? %TYPE text %OPTIONS keyboard:number
+```
+
+## Solution 4: text and branching (2/2)
+
+* "None of the above" jumps to question 5; any other drink leads to question 4, then 5.
+* Response options without `%NEXT` simply continue to the next question.
+
+## Practice 5: add a validated scale
+
+1. Add the GAD-7 items to your survey, as sliders with discrete values from 0 to 3:
+https://novopsych.com/wp-content/uploads/2023/03/Generalised-Anxiety-Disorder-Assessment-GAD-7.pdf
+2. Put the response descriptors in a `%HINT`, or in a text question that introduces the scale.
+3. Randomise the order of the GAD-7 items only, with `random-ranges`.
+4. Check that question numbers have no gaps or duplicates.
+
+## Solution 5: add a validated scale (1/5)
+
+```markdown
+6|Feeling nervous, anxious, or on edge %HINT 0 Not at all, 1 Several days, 2 More than half the days, 3 Nearly every day %TYPE slider %OPTIONS steps:4 |0|1|2|3
+7|Not being able to stop or control worrying %HINT 0 Not at all, 1 Several days, 2 More than half the days, 3 Nearly every day %TYPE slider %OPTIONS steps:4 |0|1|2|3
+```
+
+## Solution 5: add a validated scale (2/5)
+
+```markdown
+8|Worrying too much about different things %HINT 0 Not at all, 1 Several days, 2 More than half the days, 3 Nearly every day %TYPE slider %OPTIONS steps:4 |0|1|2|3
+9|Trouble relaxing %HINT 0 Not at all, 1 Several days, 2 More than half the days, 3 Nearly every day %TYPE slider %OPTIONS steps:4 |0|1|2|3
+```
+
+## Solution 5: add a validated scale (3/5)
+
+```markdown
+10|Being so restless that it is hard to sit still %HINT 0 Not at all, 1 Several days, 2 More than half the days, 3 Nearly every day %TYPE slider %OPTIONS steps:4 |0|1|2|3
+11|Becoming easily annoyed or irritable %HINT 0 Not at all, 1 Several days, 2 More than half the days, 3 Nearly every day %TYPE slider %OPTIONS steps:4 |0|1|2|3
+```
+
+## Solution 5: add a validated scale (4/5)
+
+```markdown
+12|Feeling afraid, as if something awful might happen %HINT 0 Not at all, 1 Several days, 2 More than half the days, 3 Nearly every day %TYPE slider %OPTIONS steps:4 |0|1|2|3
+```
+
+* Questions 1-5 are already used, so the GAD-7 items are numbered **6-12**: no gaps, no duplicates.
+* Add `random-ranges|6-12` to the survey settings, before question 1: it randomises the GAD-7 items only.
+
+## Solution 5: add a validated scale (5/5)
+
+* The descriptors sit in `%HINT`; the time frame ("over the last 2 weeks") belongs in the participant instructions.
+* A hint is better than an introductory text question here: a text question needs a typed answer before participants can move on.
+* With `steps:4`, PIEL saves 0, 0.33, 0.67 or 1: multiply by 3 for 0-3 scores.
+* The GAD-7 asks about the last 2 weeks; in ESM, consider whether this time frame suits repeated daily surveys, as changing it affects validity.
+
+# Thank you.
